@@ -3,28 +3,28 @@ using Mapster;
 using MediatR;
 using MonitoringService.API.gRPC.Protos.TestDefinitionProto;
 using MonitoringService.Application.Features.TestDefinitions.Queries.GetAllTestDefinitions;
-
-namespace MonitoringService.API.gRPC.Services;
-
-public class TestDefinitionGrpcService(ISender sender, ILogger<TestDefinitionGrpcService> logger) 
-    : TestDefinition.TestDefinitionBase
+namespace MonitoringService.API.gRPC.Services
 {
-    private readonly ISender _sender = sender;
-
-    private readonly ILogger<TestDefinitionGrpcService> _logger = logger;
-
-    public override async Task<TestDefinitionListResponse> GetAllDefinitions(Empty request, ServerCallContext context)
+    public class TestDefinitionGrpcService(ISender sender, ILogger<TestDefinitionGrpcService> logger)
+        : TestDefinition.TestDefinitionBase
     {
-        _logger.LogInformation("Loading gRPC GetAllDefinitions...");
 
-        var query = new GetAllTestDefinitionsQuery();
-        var testDefinitions = await _sender.Send(query);
+        private readonly ILogger<TestDefinitionGrpcService> _logger = logger;
+        private readonly ISender _sender = sender;
 
-        var response = new TestDefinitionListResponse();
-        response.TestDefinitions.AddRange(testDefinitions.Select(t => t.Adapt<TestDefinitionEntity>()));
+        public override async Task<TestDefinitionListResponse> GetAllDefinitions(Empty request, ServerCallContext context)
+        {
+            _logger.LogInformation("Loading gRPC GetAllDefinitions...");
 
-        _logger.LogInformation("Call gRPC GetAllDefinitions successfully.");
+            var query = new GetAllTestDefinitionsQuery();
+            var testDefinitions = await _sender.Send(query);
 
-        return response;
+            var response = new TestDefinitionListResponse();
+            response.TestDefinitions.AddRange(testDefinitions.Select(t => t.Adapt<TestDefinitionEntity>()));
+
+            _logger.LogInformation("Call gRPC GetAllDefinitions successfully.");
+
+            return response;
+        }
     }
 }

@@ -1,8 +1,8 @@
 ﻿using MonitoringService.Domain.Entities;
-
-namespace MonitoringService.Application.Interfaces;
-
-public interface ITestDefinitionRepository
+namespace MonitoringService.Application.Interfaces
 {
-    Task<IEnumerable<TestDefinition>> GetAllTestDefinitionsAsync(CancellationToken cancellationToken);
+    public interface ITestDefinitionRepository
+    {
+        Task<IEnumerable<TestDefinition>> GetAllTestDefinitionsAsync(CancellationToken cancellationToken);
+    }
 }

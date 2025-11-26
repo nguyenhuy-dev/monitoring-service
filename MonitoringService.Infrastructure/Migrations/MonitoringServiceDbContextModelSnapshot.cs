@@ -81,6 +81,9 @@ namespace MonitoringService.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TestDefinitionId"));
 
+                    b.Property<bool?>("Gender")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 

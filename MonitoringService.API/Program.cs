@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using MonitoringService.API.gRPC.Services;
+using MonitoringService.Application;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Infrastructure.Data;
 using MonitoringService.Infrastructure.Repositories;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -17,7 +17,7 @@ builder.Services.AddDbContext<MonitoringServiceDbContext>(options => options.Use
 
 builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>();
 
-var applicationAssembly = typeof(MonitoringService.Application.IAssemblyReference).Assembly;
+var applicationAssembly = typeof(IAssemblyReference).Assembly;
 builder.Services.AddMediatR(cfg =>
     {
         cfg.RegisterServicesFromAssemblies(applicationAssembly);

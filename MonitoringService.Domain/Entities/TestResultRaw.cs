@@ -1,17 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
-
-namespace MonitoringService.Domain.Entities;
-
-[Index(nameof(TestResultId), nameof(CreatedBy))]
-public class TestResultRaw
+namespace MonitoringService.Domain.Entities
 {
-    public Guid TestResultRawId { get; set; }
+    [Index(nameof(TestResultId), nameof(CreatedBy))]
+    public class TestResultRaw
+    {
+        public Guid TestResultRawId { get; set; }
 
-    public Guid TestResultId { get; set; }
+        public Guid TestResultId { get; set; }
 
-    public string Message { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
 
-    public Guid CreatedBy { get; set; }
+        public Guid CreatedBy { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
 }
