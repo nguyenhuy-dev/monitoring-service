@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MonitoringService.Infrastructure.Migrations
 {
     [DbContext(typeof(MonitoringServiceDbContext))]
-    [Migration("20251125171704_InitalCreate")]
-    partial class InitalCreate
+    [Migration("20251126125836_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -83,6 +83,9 @@ namespace MonitoringService.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TestDefinitionId"));
+
+                    b.Property<bool?>("Gender")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");

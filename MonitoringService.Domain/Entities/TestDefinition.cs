@@ -13,6 +13,8 @@ public class TestDefinition
 
     public string Unit { get; set; } = default!;
 
+    public bool? Gender { get; set; }
+
     public bool IsActive { get; set; }
 
     public string? TestDefinitionDescription { get; set; }
