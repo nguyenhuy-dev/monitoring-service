@@ -3,6 +3,7 @@ using MonitoringService.API.gRPC.Services;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Infrastructure.Data;
 using MonitoringService.Infrastructure.Repositories;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,8 @@ configuration.AddJsonFile("/run/secrets/secrets_file", true);
 builder.Services.AddDbContext<MonitoringServiceDbContext>(options => options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>();
+builder.Services.AddScoped<IFlaggingDefinitionRepository, FlaggingDefinitionRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 var applicationAssembly = typeof(MonitoringService.Application.IAssemblyReference).Assembly;
 builder.Services.AddMediatR(cfg =>
@@ -30,6 +33,7 @@ builder.Services.AddGrpc();
 var app = builder.Build();
 
 app.MapOpenApi();
+app.MapScalarApiReference().AllowAnonymous();
 
 app.UseHttpsRedirection();
 

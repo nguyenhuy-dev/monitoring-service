@@ -16,6 +16,13 @@ public class MonitoringServiceDbContext(DbContextOptions<MonitoringServiceDbCont
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<FlaggingDefinition>()
+            .HasKey(e => e.FlaggingDefinitionId);
+
+        // Explicitly define it as an Identity column (though often redundant in this case)
+        modelBuilder.Entity<FlaggingDefinition>()
+            .Property(e => e.FlaggingDefinitionId)
+            .ValueGeneratedOnAdd();
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
