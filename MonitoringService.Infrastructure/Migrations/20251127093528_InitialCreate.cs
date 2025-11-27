@@ -74,7 +74,8 @@ namespace MonitoringService.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     TestDefinitionId = table.Column<int>(type: "integer", nullable: false),
                     FlaggingDefinitionId = table.Column<int>(type: "integer", nullable: false),
-                    ReferenceValue = table.Column<double>(type: "double precision", nullable: false),
+                    LowerLimit = table.Column<double>(type: "double precision", nullable: true),
+                    UpperLimit = table.Column<double>(type: "double precision", nullable: true),
                     Tolerance = table.Column<double>(type: "double precision", nullable: false)
                 },
                 constraints: table =>

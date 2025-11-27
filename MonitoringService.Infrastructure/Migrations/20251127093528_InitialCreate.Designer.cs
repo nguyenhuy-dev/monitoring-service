@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MonitoringService.Infrastructure.Migrations
 {
     [DbContext(typeof(MonitoringServiceDbContext))]
-    [Migration("20251126125836_InitialCreate")]
+    [Migration("20251127093528_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -58,13 +58,16 @@ namespace MonitoringService.Infrastructure.Migrations
                     b.Property<int>("FlaggingDefinitionId")
                         .HasColumnType("integer");
 
-                    b.Property<double>("ReferenceValue")
+                    b.Property<double?>("LowerLimit")
                         .HasColumnType("double precision");
 
                     b.Property<int>("TestDefinitionId")
                         .HasColumnType("integer");
 
                     b.Property<double>("Tolerance")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("UpperLimit")
                         .HasColumnType("double precision");
 
                     b.HasKey("FlaggingRuleId");

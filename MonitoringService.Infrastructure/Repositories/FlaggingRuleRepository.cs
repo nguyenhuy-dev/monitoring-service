@@ -3,16 +3,91 @@ using MonitoringService.Application.Interfaces;
 using MonitoringService.Domain.Entities;
 using MonitoringService.Infrastructure.Data;
 
-namespace MonitoringService.Infrastructure.Repositories;
-
-public class FlaggingRuleRepository(MonitoringServiceDbContext dbContext) : IFlaggingRuleRepository
+namespace MonitoringService.Infrastructure.Repositories
 {
-    private readonly MonitoringServiceDbContext _dbContext = dbContext;
+    public class FlaggingRuleRepository(MonitoringServiceDbContext dbContext) : IFlaggingRuleRepository
+    {
+        private readonly MonitoringServiceDbContext _dbContext = dbContext;
 
-    public async Task<IEnumerable<FlaggingRule>> GetFlaggingRulesIncludeAllByTestDefinitionIdAsync(int testDefinitionId, CancellationToken cancellationToken) 
-        => await _dbContext.FlaggingRules
+        public async Task<IEnumerable<FlaggingRule>> GetFlaggingRulesIncludeAllByTestDefinitionIdAsync(int testDefinitionId, CancellationToken cancellationToken)
+            => await _dbContext.FlaggingRules
                     .Include(f => f.TestDefinition)
                     .Include(f => f.FlaggingDefinition)
                     .Where(f => f.TestDefinitionId == testDefinitionId)
                     .ToArrayAsync(cancellationToken);
+
+        public async Task<IEnumerable<FlaggingRule>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.FlaggingRules
+                .Include(f => f.TestDefinition)
+                .Include(f => f.FlaggingDefinition)
+                .AsNoTracking()
+                .OrderBy(f => f.TestDefinitionId)
+                .ThenBy(f => f.FlaggingDefinitionId)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<FlaggingRule>> GetByTestDefinitionIdAsync(int testDefinitionId, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.FlaggingRules
+                .Include(f => f.TestDefinition)
+                .Include(f => f.FlaggingDefinition)
+                .AsNoTracking()
+                
+                .OrderBy(f => f.FlaggingDefinitionId)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<FlaggingRule>> GetByFlaggingDefinitionIdAsync(int flaggingDefinitionId, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.FlaggingRules
+                .Include(f => f.TestDefinition)
+                .Include(f => f.FlaggingDefinition)
+                .AsNoTracking()
+                .Where(f => f.FlaggingDefinitionId == flaggingDefinitionId)
+                .OrderBy(f => f.TestDefinitionId)
+                .ToListAsync(cancellationToken);
+        }
+
+        public async Task AddAsync(FlaggingRule entity, CancellationToken cancellationToken = default)
+        {
+            await _dbContext.FlaggingRules.AddAsync(entity, cancellationToken);
+        }
+
+        public void Update(FlaggingRule entity)
+        {
+            _dbContext.FlaggingRules.Update(entity);
+        }
+
+        public void Delete(FlaggingRule entity)
+        {
+            _dbContext.FlaggingRules.Remove(entity);
+        }
+
+        public async Task<bool> ExistsAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.FlaggingRules
+                .AnyAsync(f => f.FlaggingRuleId == id, cancellationToken);
+        }
+
+        public async Task<bool> RuleExistsForTestAndFlagAsync(int testDefinitionId, int flaggingDefinitionId, int? excludeId = null, CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.FlaggingRules
+                .Where(f => f.TestDefinitionId == testDefinitionId && f.FlaggingDefinitionId == flaggingDefinitionId);
+
+            if (excludeId.HasValue)
+            {
+                query = query.Where(f => f.FlaggingRuleId != excludeId.Value);
+            }
+
+            return await query.AnyAsync(cancellationToken);
+        }
+
+        public async Task<FlaggingRule?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.FlaggingRules
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.FlaggingRuleId == id, cancellationToken);
+        }
+    }
 }
