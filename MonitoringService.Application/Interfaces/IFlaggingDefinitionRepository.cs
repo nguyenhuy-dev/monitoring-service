@@ -1,7 +1,4 @@
-﻿
-using MonitoringService.Domain.Entities;
-using System.Data;
-
+﻿using MonitoringService.Domain.Entities;
 namespace MonitoringService.Application.Interfaces
 {
     public interface IFlaggingDefinitionRepository
@@ -14,6 +11,5 @@ namespace MonitoringService.Application.Interfaces
         void Delete(FlaggingDefinition entity);
         Task<bool> ExistsAsync(int id, CancellationToken cancellationToken = default);
         Task<bool> FlagCodeExistsAsync(string flagCode, int? excludeId = null, CancellationToken cancellationToken = default);
-
     }
 }

@@ -1,5 +1,4 @@
-﻿
-namespace MonitoringService.Application.Dtos
+﻿namespace MonitoringService.Application.Dtos
 {
     public class UpdateFlaggingDefinitionRequest
     {

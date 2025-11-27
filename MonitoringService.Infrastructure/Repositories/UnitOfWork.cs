@@ -1,14 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Infrastructure.Data;
-
 namespace MonitoringService.Infrastructure.Repositories
 {
     public class UnitOfWork : IUnitOfWork
     {
         private readonly MonitoringServiceDbContext _context;
-        private IDbContextTransaction? _transaction;
         private IFlaggingDefinitionRepository? _flaggingDefinitions;
+        private IDbContextTransaction? _transaction;
 
         public UnitOfWork(MonitoringServiceDbContext context)
         {

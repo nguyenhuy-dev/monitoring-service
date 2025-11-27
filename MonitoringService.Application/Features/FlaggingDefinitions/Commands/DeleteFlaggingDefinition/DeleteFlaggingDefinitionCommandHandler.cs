@@ -1,6 +1,5 @@
 ﻿using MediatR;
 using MonitoringService.Application.Interfaces;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.DeleteFlaggingDefinition
 {
     public class DeleteFlaggingDefinitionCommandHandler : IRequestHandler<DeleteFlaggingDefinitionCommand, bool>

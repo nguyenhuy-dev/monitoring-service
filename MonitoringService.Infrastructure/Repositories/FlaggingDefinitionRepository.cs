@@ -1,9 +1,7 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Domain.Entities;
 using MonitoringService.Infrastructure.Data;
-
 namespace MonitoringService.Infrastructure.Repositories
 {
     public class FlaggingDefinitionRepository : IFlaggingDefinitionRepository

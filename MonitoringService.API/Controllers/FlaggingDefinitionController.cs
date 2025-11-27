@@ -2,12 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Features.FlaggingDefinitions.Commands.CreateFlaggingDefinition;
-using MonitoringService.Application.Features.FlaggingDefinitions.Commands.UpdateFlaggingDefinition;
 using MonitoringService.Application.Features.FlaggingDefinitions.Commands.DeleteFlaggingDefinition;
+using MonitoringService.Application.Features.FlaggingDefinitions.Commands.UpdateFlaggingDefinition;
 using MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetAllFlaggingDefinitions;
-using MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetFlaggingDefinitionById;
 using MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetFlaggingDefinitionByCode;
-
+using MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetFlaggingDefinitionById;
 namespace MonitoringService.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Get all flagging definitions
+        ///     Get all flagging definitions
         /// </summary>
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<FlaggingDefinitionDto>), StatusCodes.Status200OK)]
@@ -33,7 +32,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Get flagging definition by ID
+        ///     Get flagging definition by ID
         /// </summary>
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
@@ -51,7 +50,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Get flagging definition by flag code
+        ///     Get flagging definition by flag code
         /// </summary>
         [HttpGet("by-code/{flagCode}")]
         [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
@@ -69,7 +68,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Create a new flagging definition
+        ///     Create a new flagging definition
         /// </summary>
         [HttpPost]
         [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status201Created)]
@@ -88,7 +87,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Update an existing flagging definition
+        ///     Update an existing flagging definition
         /// </summary>
         [HttpPut("{id}")]
         [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
@@ -97,9 +96,9 @@ namespace MonitoringService.API.Controllers
         public async Task<ActionResult<FlaggingDefinitionDto>> Update(int id, [FromBody] UpdateFlaggingDefinitionRequest request, CancellationToken cancellationToken)
         {
             var command = new UpdateFlaggingDefinitionCommand(
-                FlaggingDefinitionId: id,
-                FlagCode: request.FlagCode,
-                FlagDescription: request.FlagDescription
+                id,
+                request.FlagCode,
+                request.FlagDescription
             );
             if (id != command.FlaggingDefinitionId)
             {
@@ -122,7 +121,7 @@ namespace MonitoringService.API.Controllers
         }
 
         /// <summary>
-        /// Delete a flagging definition
+        ///     Delete a flagging definition
         /// </summary>
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

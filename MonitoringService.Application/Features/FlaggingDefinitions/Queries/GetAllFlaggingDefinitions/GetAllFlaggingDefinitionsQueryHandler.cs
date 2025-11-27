@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Interfaces;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetAllFlaggingDefinitions
 {
     public class GetAllFlaggingDefinitionsQueryHandler : IRequestHandler<GetAllFlaggingDefinitionsQuery, IEnumerable<FlaggingDefinitionDto>>
@@ -21,7 +20,7 @@ namespace MonitoringService.Application.Features.FlaggingDefinitions.Queries.Get
             {
                 FlaggingDefinitionId = e.FlaggingDefinitionId,
                 FlagCode = e.FlagCode,
-                FlagDescription = e.FlagDescription,
+                FlagDescription = e.FlagDescription
             }).ToList();
         }
     }

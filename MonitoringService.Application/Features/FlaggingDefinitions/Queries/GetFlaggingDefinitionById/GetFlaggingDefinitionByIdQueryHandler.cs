@@ -1,8 +1,6 @@
-﻿
-using MediatR;
+﻿using MediatR;
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Interfaces;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Queries.GetFlaggingDefinitionById
 {
     public class GetFlaggingDefinitionByIdQueryHandler : IRequestHandler<GetFlaggingDefinitionByIdQuery, FlaggingDefinitionDto?>

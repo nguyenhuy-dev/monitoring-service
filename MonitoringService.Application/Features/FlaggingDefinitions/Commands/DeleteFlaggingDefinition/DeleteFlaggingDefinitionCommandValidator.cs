@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.DeleteFlaggingDefinition
 {
     public class DeleteFlaggingDefinitionCommandValidator : AbstractValidator<DeleteFlaggingDefinitionCommand>

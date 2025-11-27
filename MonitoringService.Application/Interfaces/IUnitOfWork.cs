@@ -1,5 +1,4 @@
-﻿
-namespace MonitoringService.Application.Interfaces
+﻿namespace MonitoringService.Application.Interfaces
 {
     public interface IUnitOfWork : IDisposable
     {

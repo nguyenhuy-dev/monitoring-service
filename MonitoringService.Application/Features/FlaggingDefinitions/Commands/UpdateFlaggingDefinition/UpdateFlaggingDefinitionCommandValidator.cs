@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.UpdateFlaggingDefinition
 {
     public class UpdateFlaggingDefinitionCommandValidator : AbstractValidator<UpdateFlaggingDefinitionCommand>

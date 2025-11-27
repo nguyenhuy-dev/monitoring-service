@@ -2,7 +2,6 @@
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Domain.Entities;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.CreateFlaggingDefinition
 {
     public class CreateFlaggingDefinitionCommandHandler : IRequestHandler<CreateFlaggingDefinitionCommand, FlaggingDefinitionDto>

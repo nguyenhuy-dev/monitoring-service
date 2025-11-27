@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Interfaces;
-
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.UpdateFlaggingDefinition
 {
     public class UpdateFlaggingDefinitionCommandHandler : IRequestHandler<UpdateFlaggingDefinitionCommand, UpdateFlaggingDefinitionDto>
