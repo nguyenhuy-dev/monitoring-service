@@ -1,5 +1,6 @@
-﻿namespace MonitoringService.Application;
-
-public interface IAssemblyReference
+﻿namespace MonitoringService.Application
 {
+    public interface IAssemblyReference
+    {
+    }
 }
