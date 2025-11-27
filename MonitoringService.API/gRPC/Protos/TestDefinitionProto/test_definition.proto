@@ -4,11 +4,10 @@ option csharp_namespace = "MonitoringService.API.gRPC.Protos.TestDefinitionProto
 
 package test_definition;
 
-//import "gRPC/Protos/TestDefinitionProto/common.proto";
 import "google/protobuf/wrappers.proto";
 
 service TestDefinition {
-	rpc GetAllDefinitions (Empty) returns (TestDefinitionListResponse);
+	rpc GetAllTestDefinitions (Empty) returns (TestDefinitionListResponse);
 }
 
 message Empty {}
@@ -22,9 +21,7 @@ message TestDefinitionEntity {
 	string TestName = 2;
 	string TestCode = 3;
 	string Unit = 4;
-	double ReferenceLow = 5;
-	double ReferenceHigh = 6;
-	double Tolerance = 7;
-	bool IsActive = 8;
-	google.protobuf.StringValue TestDefinitionDescription = 9;
+	google.protobuf.BoolValue Gender = 5;
+	bool IsActive = 6;
+	google.protobuf.StringValue TestDefinitionDescription = 7;
 }

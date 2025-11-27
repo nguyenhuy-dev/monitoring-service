@@ -16,6 +16,7 @@ configuration.AddJsonFile("/run/secrets/secrets_file", true);
 builder.Services.AddDbContext<MonitoringServiceDbContext>(options => options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>();
+builder.Services.AddScoped<IFlaggingRuleRepository, FlaggingRuleRepository>();
 
 var applicationAssembly = typeof(MonitoringService.Application.IAssemblyReference).Assembly;
 builder.Services.AddMediatR(cfg =>
@@ -36,5 +37,6 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.MapGrpcService<TestDefinitionGrpcService>();
+app.MapGrpcService<FlaggingRuleGrpcService>();
 
-app.Run();
+await app.RunAsync();

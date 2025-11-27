@@ -5,6 +5,7 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UserSecretsId>0ccdc8df-2ef4-445f-ad1b-10f5a71d641a</UserSecretsId>
+		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -15,6 +16,7 @@
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.10" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -23,6 +25,6 @@
 
 	<ItemGroup>
 		<Protobuf Include="gRPC\Protos\TestDefinitionProto\test_definition.proto" GrpcServices="Server" />
-		<!--<Protobuf Include="gRPC\Protos\TestDefinitionProto\common.proto" GrpcServices="Server" />-->
+		<Protobuf Include="gRPC\Protos\FlaggingRuleProto\flagging_rule.proto" GrpcServices="Server" />
 	</ItemGroup>
 </Project>

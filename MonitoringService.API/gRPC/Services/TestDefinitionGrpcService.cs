@@ -13,7 +13,7 @@ public class TestDefinitionGrpcService(ISender sender, ILogger<TestDefinitionGrp
 
     private readonly ILogger<TestDefinitionGrpcService> _logger = logger;
 
-    public override async Task<TestDefinitionListResponse> GetAllDefinitions(Empty request, ServerCallContext context)
+    public override async Task<TestDefinitionListResponse> GetAllTestDefinitions(Empty request, ServerCallContext context)
     {
         _logger.LogInformation("Loading gRPC GetAllDefinitions...");
 
