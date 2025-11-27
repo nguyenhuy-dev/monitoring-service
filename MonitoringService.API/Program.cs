@@ -18,6 +18,7 @@ builder.Services.AddDbContext<MonitoringServiceDbContext>(options => options.Use
 
 builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>();
 builder.Services.AddScoped<IFlaggingDefinitionRepository, FlaggingDefinitionRepository>();
+builder.Services.AddScoped<IFlaggingRuleRepository, FlaggingRuleRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 var applicationAssembly = typeof(IAssemblyReference).Assembly;

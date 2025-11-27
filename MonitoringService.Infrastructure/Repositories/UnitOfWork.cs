@@ -8,6 +8,7 @@ namespace MonitoringService.Infrastructure.Repositories
         private readonly MonitoringServiceDbContext _context;
         private IFlaggingDefinitionRepository? _flaggingDefinitions;
         private IDbContextTransaction? _transaction;
+        private IFlaggingRuleRepository? _flaggingRuleRepository;
 
         public UnitOfWork(MonitoringServiceDbContext context)
         {
@@ -20,6 +21,15 @@ namespace MonitoringService.Infrastructure.Repositories
             {
                 _flaggingDefinitions ??= new FlaggingDefinitionRepository(_context);
                 return _flaggingDefinitions;
+            }
+        }
+
+        public IFlaggingRuleRepository FlaggingRules
+        {
+            get
+            {
+                _flaggingRuleRepository ??= new FlaggingRuleRepository(_context);
+                return _flaggingRuleRepository;
             }
         }
 
