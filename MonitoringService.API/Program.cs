@@ -1,9 +1,18 @@
+using FluentValidation;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MonitoringService.API.gRPC.Services;
+using MonitoringService.API.Middleware;
+using MonitoringService.API.Middleware.Authentication;
+using MonitoringService.API.Middleware.Authorization;
 using MonitoringService.Application;
+using MonitoringService.Application.Behaviors;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Infrastructure.Data;
 using MonitoringService.Infrastructure.Repositories;
+using MonitoringService.Infrastructure.Services;
+using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -16,25 +25,56 @@ configuration.AddJsonFile("/run/secrets/secrets_file", true);
 builder.Services.AddDbContext<MonitoringServiceDbContext>(options => options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>();
+builder.Services.AddScoped<IFlaggingDefinitionRepository, FlaggingDefinitionRepository>();
+builder.Services.AddScoped<IFlaggingRuleRepository, FlaggingRuleRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 var applicationAssembly = typeof(IAssemblyReference).Assembly;
 builder.Services.AddMediatR(cfg =>
     {
         cfg.RegisterServicesFromAssemblies(applicationAssembly);
+        cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
     }
 );
 
+builder.Services.AddValidatorsFromAssembly(applicationAssembly);
+
 builder.Services.AddGrpc();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IAuthorizationCacheService, AuthorizationCacheService>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, DynamicAuthorizationPolicyProvider>();
+builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
 app.MapOpenApi();
 
-app.UseHttpsRedirection();
+app.MapGet("/", () => Results.Ok("Welcome to Monitoring Service")).AllowAnonymous();
+app.MapScalarApiReference().AllowAnonymous();
+
+app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+
+app.UseCors("AllowFrontend");
+
+app.UseAuthentication();
+app.UseMiddleware<AuthenticationGateMiddleware>();
+app.UseAuthorization();
 
 app.MapControllers();
 
 app.MapGrpcService<TestDefinitionGrpcService>();
 
-app.Run();
+await app.MigrateDbContextAsync<MonitoringServiceDbContext>();
+
+await app.RunAsync();
