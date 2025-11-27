@@ -1,5 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using MonitoringService.API.Common;
+using MonitoringService.API.Middleware;
 using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Features.FlaggingDefinitions.Commands.CreateFlaggingDefinition;
 using MonitoringService.Application.Features.FlaggingDefinitions.Commands.DeleteFlaggingDefinition;
@@ -11,74 +13,101 @@ namespace MonitoringService.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class FlaggingDefinitionController : ControllerBase
+    public class FlaggingDefinitionController(ISender sender) : ControllerBase
     {
-        private readonly IMediator _mediator;
-
-        public FlaggingDefinitionController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
-
         /// <summary>
         ///     Get all flagging definitions
         /// </summary>
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<FlaggingDefinitionDto>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<FlaggingDefinitionDto>>> GetAll(CancellationToken cancellationToken)
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<FlaggingDefinitionDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<FlaggingDefinitionDto>>>> GetAll(CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetAllFlaggingDefinitionsQuery(), cancellationToken);
-            return Ok(result);
+            var result = await sender.Send(new GetAllFlaggingDefinitionsQuery(), cancellationToken);
+            
+            return Ok(ApiResponse<IEnumerable<FlaggingDefinitionDto>>.Success(
+                result, 
+                "Retrieved all flagging definitions successfully"
+            ));
         }
 
         /// <summary>
         ///     Get flagging definition by ID
         /// </summary>
-        [HttpGet("{id}")]
-        [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<FlaggingDefinitionDto>> GetById(int id, CancellationToken cancellationToken)
+        [HttpGet("{id:int}")]
+        [ProducesResponseType(typeof(ApiResponse<FlaggingDefinitionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<FlaggingDefinitionDto>>> GetById(int id, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetFlaggingDefinitionByIdQuery(id), cancellationToken);
+            var result = await sender.Send(new GetFlaggingDefinitionByIdQuery(id), cancellationToken);
 
             if (result == null)
             {
                 return NotFound(new { message = $"FlaggingDefinition with Id {id} not found." });
             }
 
-            return Ok(result);
+            return Ok(ApiResponse<FlaggingDefinitionDto>.Success(
+                result, 
+                "Retrieved flagging definition successfully"
+            ));
         }
 
         /// <summary>
         ///     Get flagging definition by flag code
         /// </summary>
         [HttpGet("by-code/{flagCode}")]
-        [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<FlaggingDefinitionDto>> GetByCode(string flagCode, CancellationToken cancellationToken)
+        [ProducesResponseType(typeof(ApiResponse<FlaggingDefinitionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<FlaggingDefinitionDto>>> GetByCode(string flagCode, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetFlaggingDefinitionByCodeQuery(flagCode), cancellationToken);
+            var result = await sender.Send(new GetFlaggingDefinitionByCodeQuery(flagCode), cancellationToken);
 
             if (result == null)
             {
                 return NotFound(new { message = $"FlaggingDefinition with FlagCode '{flagCode}' not found." });
             }
 
-            return Ok(result);
+            return Ok(ApiResponse<FlaggingDefinitionDto>.Success(
+                result, 
+                "Retrieved flagging definition successfully"
+            ));
         }
 
         /// <summary>
         ///     Create a new flagging definition
         /// </summary>
         [HttpPost]
-        [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<FlaggingDefinitionDto>> Create([FromBody] CreateFlaggingDefinitionCommand command, CancellationToken cancellationToken)
+        [ProducesResponseType(typeof(ApiResponse<FlaggingDefinitionDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<FlaggingDefinitionDto>>> Create([FromBody] CreateFlaggingDefinitionCommand command, CancellationToken cancellationToken)
         {
             try
             {
-                var result = await _mediator.Send(command, cancellationToken);
-                return CreatedAtAction(nameof(GetById), new { id = result.FlaggingDefinitionId }, result);
+                var result = await sender.Send(command, cancellationToken);
+                
+                var response = ApiResponse<FlaggingDefinitionDto>.Success(
+                    result, 
+                    "Flagging definition created successfully", 
+                    StatusCodes.Status201Created
+                );
+
+                return CreatedAtAction(nameof(GetById), new { id = result.FlaggingDefinitionId }, response);
             }
             catch (InvalidOperationException ex)
             {
@@ -89,26 +118,29 @@ namespace MonitoringService.API.Controllers
         /// <summary>
         ///     Update an existing flagging definition
         /// </summary>
-        [HttpPut("{id}")]
-        [ProducesResponseType(typeof(FlaggingDefinitionDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<FlaggingDefinitionDto>> Update(int id, [FromBody] UpdateFlaggingDefinitionRequest request, CancellationToken cancellationToken)
+        [HttpPut("{id:int}")]
+        [ProducesResponseType(typeof(ApiResponse<FlaggingDefinitionDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<FlaggingDefinitionDto>>> Update(int id, [FromBody] UpdateFlaggingDefinitionRequest request, CancellationToken cancellationToken)
         {
             var command = new UpdateFlaggingDefinitionCommand(
                 id,
                 request.FlagCode,
                 request.FlagDescription
             );
-            if (id != command.FlaggingDefinitionId)
-            {
-                return BadRequest(new { message = "ID mismatch between route and body." });
-            }
 
             try
             {
-                var result = await _mediator.Send(command, cancellationToken);
-                return Ok(result);
+                var result = await sender.Send(command, cancellationToken);
+                
+                return Ok(ApiResponse<FlaggingDefinitionDto>.Success(
+                    result, 
+                    "Flagging definition updated successfully"
+                ));
             }
             catch (KeyNotFoundException ex)
             {
@@ -123,19 +155,27 @@ namespace MonitoringService.API.Controllers
         /// <summary>
         ///     Delete a flagging definition
         /// </summary>
-        [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
+        [HttpDelete("{id:int}")]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<object>>> Delete(int id, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new DeleteFlaggingDefinitionCommand(id), cancellationToken);
+            var result = await sender.Send(new DeleteFlaggingDefinitionCommand(id), cancellationToken);
 
             if (!result)
             {
                 return NotFound(new { message = $"FlaggingDefinition with Id {id} not found." });
             }
 
-            return NoContent();
+            // Using object? as T since there is no specific DTO for delete
+            return Ok(ApiResponse<object?>.Success(
+                null, 
+                "Flagging definition deleted successfully"
+            ));
         }
     }
 }

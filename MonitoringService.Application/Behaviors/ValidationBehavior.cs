@@ -1,50 +1,61 @@
 ﻿using FluentValidation;
 using MediatR;
+using ValidationException=MonitoringService.Application.Exceptions.ValidationException;
 namespace MonitoringService.Application.Behaviors
 {
-    public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators) : IPipelineBehavior<TRequest, TResponse>
-        where TRequest : IRequest<TResponse>
+    /// <summary>
+    ///     Validation behavior supports for building validation exception.
+    /// </summary>
+    /// <typeparam name="TRequest">The type of the request.</typeparam>
+    /// <typeparam name="TResponse">The type of the response.</typeparam>
+    /// <seealso cref="MediatR.IPipelineBehavior&lt;TRequest, TResponse&gt;" />
+    public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validatiors) : IPipelineBehavior<TRequest, TResponse> where TRequest : class, IRequest<TResponse>
     {
+        /// <summary>
+        ///     The validators
+        /// </summary>
+        private readonly IEnumerable<IValidator<TRequest>> _validators = validatiors;
 
         /// <summary>
-        ///     Handles the request
+        ///     Pipeline handler. Perform any additional behavior and await the <paramref name="next" /> delegate as necessary
         /// </summary>
-        /// <param name="request">The request</param>
-        /// <param name="next">The next</param>
-        /// <param name="cancellationToken">The cancellation token</param>
+        /// <param name="request">Incoming request</param>
+        /// <param name="next">
+        ///     Awaitable delegate for the next action in the pipeline. Eventually this delegate represents the
+        ///     handler.
+        /// </param>
+        /// <param name="cancellationToken">Cancellation token</param>
         /// <returns>
-        ///     A task containing the response
+        ///     Awaitable task returning the <typeparamref name="TResponse" />
         /// </returns>
-        /// <exception cref="FluentValidation.ValidationException"></exception>
-        /// <exception cref="ValidationException"></exception>
-        /// <returns>A task containing the response</returns>
-        public async Task<TResponse> Handle(
-            TRequest request,
-            RequestHandlerDelegate<TResponse> next,
-            CancellationToken cancellationToken)
+        /// <exception cref="TestOrderService.Application.Exceptions.ValidationException"></exception>
+        public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
-            if (!validators.Any())
-            {
-                return await next();
-            }
+            if (!_validators.Any())
+                return await next(cancellationToken);
 
             var context = new ValidationContext<TRequest>(request);
 
-            var validationResults = await Task.WhenAll(
-                validators.Select(v => v.ValidateAsync(context, cancellationToken))
+            var validationResults = await Task.WhenAll(_validators.Select(v => v.ValidateAsync(context, cancellationToken))
             );
 
-            var failures = validationResults
+            var errorsDictionary = validationResults
                 .SelectMany(r => r.Errors)
                 .Where(f => f != null)
-                .ToList();
+                .GroupBy(
+                    x => x.PropertyName,
+                    x => x.ErrorMessage,
+                    (propertyName, errorMessage) => new
+                    {
+                        Key = propertyName,
+                        Values = errorMessage.Distinct().ToArray()
+                    }
+                ).ToDictionary(x => x.Key, x => x.Values);
 
-            if (failures.Any())
-            {
-                throw new ValidationException(failures);
-            }
+            if (errorsDictionary.Count != 0)
+                throw new ValidationException(errorsDictionary);
 
-            return await next();
+            return await next(cancellationToken);
         }
     }
 }

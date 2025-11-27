@@ -6,5 +6,5 @@ namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.Up
         int FlaggingDefinitionId,
         string FlagCode,
         string FlagDescription
-    ) : IRequest<UpdateFlaggingDefinitionDto>;
+    ) : IRequest<FlaggingDefinitionDto>;
 }

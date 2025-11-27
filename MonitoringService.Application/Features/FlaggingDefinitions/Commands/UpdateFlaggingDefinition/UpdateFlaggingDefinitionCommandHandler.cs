@@ -3,7 +3,7 @@ using MonitoringService.Application.Dtos;
 using MonitoringService.Application.Interfaces;
 namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.UpdateFlaggingDefinition
 {
-    public class UpdateFlaggingDefinitionCommandHandler : IRequestHandler<UpdateFlaggingDefinitionCommand, UpdateFlaggingDefinitionDto>
+    public class UpdateFlaggingDefinitionCommandHandler : IRequestHandler<UpdateFlaggingDefinitionCommand, FlaggingDefinitionDto>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -12,7 +12,7 @@ namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.Up
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<UpdateFlaggingDefinitionDto> Handle(UpdateFlaggingDefinitionCommand request, CancellationToken cancellationToken)
+        public async Task<FlaggingDefinitionDto> Handle(UpdateFlaggingDefinitionCommand request, CancellationToken cancellationToken)
         {
             // Retrieve the existing entity by ID
             var entity = await _unitOfWork.FlaggingDefinitions.GetByIdAsync(request.FlaggingDefinitionId, cancellationToken);
@@ -42,7 +42,7 @@ namespace MonitoringService.Application.Features.FlaggingDefinitions.Commands.Up
             await _unitOfWork.CommitAsync(cancellationToken);
 
             // Map the updated entity back to the DTO for response
-            return new UpdateFlaggingDefinitionDto
+            return new FlaggingDefinitionDto
             {
                 FlaggingDefinitionId = entity.FlaggingDefinitionId,
                 FlagCode = entity.FlagCode,
