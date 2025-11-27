@@ -12,6 +12,8 @@ namespace MonitoringService.Domain.Entities
 
         public string Unit { get; set; } = default!;
 
+        public bool? Gender { get; set; }
+
         public bool IsActive { get; set; }
 
         public string? TestDefinitionDescription { get; set; }
