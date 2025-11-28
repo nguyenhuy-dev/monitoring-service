@@ -4,23 +4,26 @@ using MonitoringService.Domain.Entities;
 using MonitoringService.Infrastructure.Data;
 namespace MonitoringService.Infrastructure.Repositories
 {
-    public class FlaggingRuleRepository : IFlaggingRuleRepository
+    public class FlaggingRuleRepository(MonitoringServiceDbContext context) : IFlaggingRuleRepository
     {
-        private readonly MonitoringServiceDbContext _context;
+        private readonly MonitoringServiceDbContext _context = context;
 
-        public FlaggingRuleRepository(MonitoringServiceDbContext context)
+        public async Task<IEnumerable<FlaggingRule>> GetFlaggingRulesIncludeAllByTestDefinitionIdAsync(int testDefinitionId, CancellationToken cancellationToken)
         {
-            _context = context;
+            return await _context.FlaggingRules
+                .Include(f => f.TestDefinition)
+                .Include(f => f.FlaggingDefinition)
+                .Where(f => f.TestDefinitionId == testDefinitionId)
+                .ToArrayAsync(cancellationToken);
         }
 
         public async Task<FlaggingRule?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
             return await _context.FlaggingRules
-                .Include(f => f.TestDefinition)
-                .Include(f => f.FlaggingDefinition)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(f => f.FlaggingRuleId == id, cancellationToken);
         }
+
 
         public async Task<IEnumerable<FlaggingRule>> GetAllAsync(CancellationToken cancellationToken = default)
         {

@@ -9,6 +9,7 @@ namespace MonitoringService.Application.Interfaces.Events
             EventId = Guid.NewGuid();
             EventCreationDate = DateTime.UtcNow;
         }
+
         public Guid EventId { get; private set; }
 
         public DateTime EventCreationDate { get; private set; }

@@ -50,6 +50,15 @@ builder.Services.AddCors(options =>
             .AllowCredentials());
 });
 
+builder.Services.AddAuthentication("JwtBearer")
+    .AddScheme<LabAuthenticationSchemeOptions, LabAuthenticationHandler>("JwtBearer", configureOptions =>
+        {
+            var sectionJwt = configuration.GetSection("Jwt");
+            configureOptions.IssuerSigningKey = sectionJwt["SigningKey"] ?? throw new InvalidDataException("'SigningKey' can't be read.");
+            configureOptions.ValidIssuer = sectionJwt["Issuer"] ?? throw new InvalidDataException("'Issuer' can't be read.");
+            configureOptions.ValidAudience = sectionJwt["Audience"] ?? throw new InvalidDataException("'Audience' can't be read.");
+        }
+    );
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IAuthorizationCacheService, AuthorizationCacheService>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, DynamicAuthorizationPolicyProvider>();
@@ -74,6 +83,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGrpcService<TestDefinitionGrpcService>();
+app.MapGrpcService<FlaggingRuleGrpcService>();
 
 await app.MigrateDbContextAsync<MonitoringServiceDbContext>();
 
