@@ -25,6 +25,7 @@ namespace MonitoringService.API.Middleware.Authentication
         ///     The authentication status
         /// </summary>
         private const string AUTH_STATUS = "AuthResultStatus";
+
         /// <summary>
         ///     The logger
         /// </summary>
