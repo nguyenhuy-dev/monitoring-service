@@ -1,12 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
 namespace MonitoringService.Domain.Entities
 {
-    [Index(nameof(TestResultId), nameof(CreatedBy))]
+    [Index(nameof(TestResultId), nameof(TestOrderId), nameof(CreatedBy))]
     public class TestResultRaw
     {
         public Guid TestResultRawId { get; set; }
 
         public Guid TestResultId { get; set; }
+
+        public Guid TestOrderId { get; set; }
 
         public string Message { get; set; } = string.Empty;
 
