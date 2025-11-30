@@ -1,9 +1,8 @@
-﻿using MediatR;
+﻿using MonitoringService.Application.Interfaces.Message;
 namespace MonitoringService.Application.Interfaces.Events
 {
-    public class IntegrationEvent : INotification
+    public class IntegrationEvent : INotificationEvent
     {
-
         public IntegrationEvent()
         {
             EventId = Guid.NewGuid();

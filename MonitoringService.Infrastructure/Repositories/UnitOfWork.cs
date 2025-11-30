@@ -84,5 +84,10 @@ namespace MonitoringService.Infrastructure.Repositories
             _transaction?.Dispose();
             _context.Dispose();
         }
+
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            return await _context.SaveChangesAsync(cancellationToken);
+        }
     }
 }

@@ -10,6 +10,8 @@ using MonitoringService.Application;
 using MonitoringService.Application.Behaviors;
 using MonitoringService.Application.Interfaces;
 using MonitoringService.Infrastructure.Data;
+using MonitoringService.Infrastructure.EventBus;
+using MonitoringService.Infrastructure.EventBus.Kafka;
 using MonitoringService.Infrastructure.Repositories;
 using MonitoringService.Infrastructure.Services;
 using Scalar.AspNetCore;
@@ -28,15 +30,16 @@ builder.Services.AddScoped<ITestDefinitionRepository, TestDefinitionRepository>(
 builder.Services.AddScoped<IFlaggingDefinitionRepository, FlaggingDefinitionRepository>();
 builder.Services.AddScoped<IFlaggingRuleRepository, FlaggingRuleRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<ITestResultRawRepository, TestResultRawRepository>();
 
 var applicationAssembly = typeof(IAssemblyReference).Assembly;
+var infrastructureAssembly = typeof(MonitoringService.Infrastructure.IAssemblyReference).Assembly;
 builder.Services.AddMediatR(cfg =>
     {
-        cfg.RegisterServicesFromAssemblies(applicationAssembly);
+        cfg.RegisterServicesFromAssemblies(applicationAssembly, infrastructureAssembly);
         cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
     }
 );
-
 builder.Services.AddValidatorsFromAssembly(applicationAssembly);
 
 builder.Services.AddGrpc();
@@ -64,6 +67,20 @@ builder.Services.AddScoped<IAuthorizationCacheService, AuthorizationCacheService
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, DynamicAuthorizationPolicyProvider>();
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
+
+var eventConsumingTopics = configuration["EVENT_CONSUMING_TOPICS"];
+if (!string.IsNullOrEmpty(eventConsumingTopics))
+    builder.AddKafkaEventConsumer(options =>
+        {
+            options.ServiceName = "MonitoringService";
+            options.KafkaGroupId = "monitoring";
+            options.Topics.AddRange(eventConsumingTopics.Split(','));
+            options.IntegrationEventFactory = IntegrationEventFactory.Instance;
+        }
+    );
+else
+    throw new InvalidDataException("'EVENT_CONSUMING_TOPICS' cannot be null.");
+
 
 var app = builder.Build();
 
