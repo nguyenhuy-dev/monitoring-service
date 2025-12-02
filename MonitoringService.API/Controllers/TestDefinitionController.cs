@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using MonitoringService.API.Common;
 using MonitoringService.Application.Features.TestDefinitions.Queries.GetAllTestDefinitions;
 using MonitoringService.Domain.Entities;
-
 namespace MonitoringService.API.Controllers
 {
     [ApiController]
