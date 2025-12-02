@@ -9,6 +9,7 @@ using MonitoringService.API.Middleware.Authorization;
 using MonitoringService.Application;
 using MonitoringService.Application.Behaviors;
 using MonitoringService.Application.Interfaces;
+using MonitoringService.Application.Interfaces.EventBus;
 using MonitoringService.Infrastructure.Data;
 using MonitoringService.Infrastructure.EventBus;
 using MonitoringService.Infrastructure.EventBus.Kafka;
@@ -67,6 +68,13 @@ builder.Services.AddScoped<IAuthorizationCacheService, AuthorizationCacheService
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, DynamicAuthorizationPolicyProvider>();
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
+
+builder.AddKafkaProducer("kafka");
+var kafkaTopic = configuration["EVENT_PUBLISHING_TOPICS"];
+if (!string.IsNullOrEmpty(kafkaTopic))
+    builder.AddKafkaEventPublisher(kafkaTopic);
+else
+    builder.Services.AddTransient<IEventPublisher, NullEventPublisher>();
 
 var eventConsumingTopics = configuration["EVENT_CONSUMING_TOPICS"];
 if (!string.IsNullOrEmpty(eventConsumingTopics))

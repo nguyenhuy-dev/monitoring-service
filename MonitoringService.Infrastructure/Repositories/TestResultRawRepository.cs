@@ -1,4 +1,5 @@
-﻿using MonitoringService.Application.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using MonitoringService.Application.Interfaces;
 using MonitoringService.Domain.Entities;
 using MonitoringService.Infrastructure.Data;
 namespace MonitoringService.Infrastructure.Repositories
@@ -12,6 +13,11 @@ namespace MonitoringService.Infrastructure.Repositories
             await _dbContext.TestResultRaws.AddAsync(testResultRaw, cancellationToken);
 
             return testResultRaw;
+        }
+
+        public async Task<IEnumerable<TestResultRaw>> GetTestResultsByTestOrderIdAsync(Guid testOrderId, CancellationToken cancellationToken)
+        {
+            return await _dbContext.TestResultRaws.Where(t => t.TestOrderId == testOrderId).ToListAsync(cancellationToken);
         }
     }
 }
